@@ -236,6 +236,33 @@ shieldprompt inspect 'hello' --no-ner --json
 The JSON output contains entity types and positions, not the matched values.
 The Python example retrieves values only from the original local string.
 
+**Example: inspection versus default URL masking.**
+
+`inspect` can report more entity types than `mask` masks by default.
+Run `shieldprompt entities` to see the supported types and their defaults:
+`URL` is a regex-detected type with a default of `no`.
+
+```console
+$ shieldprompt inspect 'https://example.org/demo' --no-ner --json
+[
+  {
+    "entity_type": "URL",
+    "start": 0,
+    "end": 24,
+    "score": 1.0
+  }
+]
+$ shieldprompt mask 'https://example.org/demo' --no-ner
+https://example.org/demo
+$ shieldprompt mask 'https://example.org/demo' --no-ner --entities URL
+[URL_1]
+```
+
+An explicit `--entities URL` selects **only** URLs; it replaces rather than
+extends the default masking set. Other types, including normally masked email
+addresses, are left unchanged. Include every entity type you want to mask and
+review the resulting text before sending it to a model.
+
 **Example: mask a file and unmask it back.**
 
 ```bash
